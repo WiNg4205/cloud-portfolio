@@ -1,0 +1,1 @@
+A static site hosted on a custom domain.
