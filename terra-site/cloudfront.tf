@@ -3,19 +3,20 @@ data "aws_cloudfront_cache_policy" "optimized" {
 }
 
 resource "aws_cloudfront_origin_access_control" "site" {
-  name = "site"
-  description = "enable policy"
+  name                              = "site"
+  description                       = "enable policy"
   origin_access_control_origin_type = "s3"
-  signing_behavior = "always"
-  signing_protocol = "sigv4"
+  signing_behavior                  = "always"
+  signing_protocol                  = "sigv4"
 }
 
 resource "aws_cloudfront_distribution" "site" {
   enabled             = true
+  aliases             = ["wing4205.com", "www.wing4205.com"]
   default_root_object = "index.html"
 
   origin {
-    domain_name = aws_s3_bucket.site.bucket_regional_domain_name
+    domain_name              = aws_s3_bucket.site.bucket_regional_domain_name
     origin_access_control_id = aws_cloudfront_origin_access_control.site.id
     origin_id                = "s3-site"
   }
@@ -35,7 +36,9 @@ resource "aws_cloudfront_distribution" "site" {
   }
 
   viewer_certificate {
-    cloudfront_default_certificate = true
+    acm_certificate_arn      = aws_acm_certificate_validation.cert.certificate_arn
+    ssl_support_method       = "sni-only"
+    minimum_protocol_version = "TLSv1.2_2021"
   }
 
   tags = {
@@ -46,12 +49,12 @@ resource "aws_cloudfront_distribution" "site" {
 
 data "aws_iam_policy_document" "site" {
   statement {
-    effect = "Allow"
-    actions = ["s3:GetObject"]
+    effect    = "Allow"
+    actions   = ["s3:GetObject"]
     resources = ["${aws_s3_bucket.site.arn}/*"]
 
     principals {
-      type = "Service"
+      type        = "Service"
       identifiers = ["cloudfront.amazonaws.com"]
     }
 

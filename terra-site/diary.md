@@ -13,3 +13,8 @@
 - introduction to Route 53
 - read up more in depth about DNS records, DNS routing (a bit of base knowledge already from current job)
 - registered wing4205.com domain ($16USD/year)
+
+### 24/11/26
+- created certificate and deployed -> still showing as an error getting resource
+- added html file to the bucket
+- tested working for wing4205.com
