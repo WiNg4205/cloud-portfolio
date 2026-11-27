@@ -28,7 +28,7 @@ resource "aws_s3_bucket" "site" {
   force_destroy = true
 
   tags = {
-    Project   = "terraform-site"
+    Project   = var.project
     ManagedBy = "terraform"
   }
 }
@@ -39,10 +39,6 @@ resource "aws_s3_bucket_public_access_block" "site" {
   block_public_policy     = true
   ignore_public_acls      = true
   restrict_public_buckets = true
-}
-
-output "bucket_name" {
-  value = aws_s3_bucket.site.bucket
 }
 
 resource "aws_s3_object" "index" {

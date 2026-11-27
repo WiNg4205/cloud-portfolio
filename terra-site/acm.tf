@@ -4,7 +4,7 @@ provider "aws" {
 }
 
 data "aws_route53_zone" "selected" {
-  name = "wing4205.com"
+  name = var.domain_name
 }
 
 resource "aws_route53_record" "www" {
@@ -33,8 +33,8 @@ resource "aws_route53_record" "apex" {
 
 resource "aws_acm_certificate" "cert" {
   provider                  = aws.us_east_1
-  domain_name               = "wing4205.com"
-  subject_alternative_names = ["www.wing4205.com"]
+  domain_name               = var.domain_name
+  subject_alternative_names = ["www.${var.domain_name}"]
   validation_method         = "DNS"
 
   lifecycle {

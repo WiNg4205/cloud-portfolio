@@ -4,7 +4,7 @@ data "aws_cloudfront_cache_policy" "optimized" {
 
 resource "aws_cloudfront_origin_access_control" "site" {
   name                              = "site"
-  description                       = "enable policy"
+  description                       = "OAC for the terra-site bucket"
   origin_access_control_origin_type = "s3"
   signing_behavior                  = "always"
   signing_protocol                  = "sigv4"
@@ -12,7 +12,7 @@ resource "aws_cloudfront_origin_access_control" "site" {
 
 resource "aws_cloudfront_distribution" "site" {
   enabled             = true
-  aliases             = ["wing4205.com", "www.wing4205.com"]
+  aliases             = [var.domain_name, "www.${var.domain_name}"]
   default_root_object = "index.html"
 
   origin {
@@ -42,7 +42,7 @@ resource "aws_cloudfront_distribution" "site" {
   }
 
   tags = {
-    Project   = "terraform-site"
+    Project   = var.project
     ManagedBy = "terraform"
   }
 }
@@ -59,7 +59,7 @@ data "aws_iam_policy_document" "site" {
     }
 
     condition {
-      test     = "ForAnyValue:StringEquals"
+      test     = "StringEquals"
       variable = "AWS:SourceArn"
       values   = [aws_cloudfront_distribution.site.arn]
     }
@@ -67,10 +67,7 @@ data "aws_iam_policy_document" "site" {
 }
 
 resource "aws_s3_bucket_policy" "site" {
-  bucket = aws_s3_bucket.site.id
-  policy = data.aws_iam_policy_document.site.json
-}
-
-output "cloudfront_domain" {
-  value = aws_cloudfront_distribution.site.domain_name
+  bucket     = aws_s3_bucket.site.id
+  policy     = data.aws_iam_policy_document.site.json
+  depends_on = [aws_s3_bucket_public_access_block.site]
 }

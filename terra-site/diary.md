@@ -18,3 +18,8 @@
 - created certificate and deployed -> still showing as an error getting resource
 - added html file to the bucket
 - tested working for wing4205.com
+
+### 27/11/26
+- cleaned up code with variables and outputs
+- discovered the `terraform fmt` command so no more manual spaces
+- deployed changes
